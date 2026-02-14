@@ -137,6 +137,7 @@ class Author(models.Model):
         max_length=100, 
         verbose_name='Имя')
     last_name = models.CharField(max_length=100, verbose_name='Фамилия')
+    patronymic = models.CharField(max_length=100, blank=True, verbose_name='Отчество')
     birth_year = models.IntegerField(null=True, blank=True, verbose_name='Год рождения')
     biography = models.TextField(blank=True, verbose_name='Биография')
     
@@ -146,7 +147,9 @@ class Author(models.Model):
         ordering = ['last_name', 'first_name']
     
     def __str__(self):
-        return f"{self.last_name} {self.first_name}"   
+        # Формат: Говноедов Е.М.
+        initials = f"{self.first_name[0]}.{self.patronymic[0] if self.patronymic else ''}"
+        return f"{self.last_name} {initials}".strip()   
 
 class Book(models.Model):
     title = models.CharField(

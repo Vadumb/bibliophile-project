@@ -1,5 +1,6 @@
 import { defineStore } from '#q-app/wrappers'
 import { createPinia } from 'pinia'
+import { useAuthStore } from './auth'
 
 /*
  * If not building with SSR mode, you can
@@ -18,3 +19,5 @@ export default defineStore((/* { ssrContext } */) => {
 
   return pinia
 })
+
+export { useAuthStore }

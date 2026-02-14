@@ -4,7 +4,11 @@ const routes = [
     component: () => import('layouts/MainLayout.vue'),
     children: [
       { path: '', component: () => import('pages/IndexPage.vue') },
-      { path: 'login', component: () => import('pages/LoginPage.vue')}
+      { path: 'books', component: () => import('pages/BooksPage.vue') },
+      { path: 'login', component: () => import('pages/LoginPage.vue')},
+      { path: 'register', component: () => import('pages/RegisterPage.vue') },
+      { path: 'profile', component: () => import('pages/ProfilePage.vue') },
+      { path: 'collection', component: () => import('pages/MyCollectionPage.vue') }
     ],
   },
 

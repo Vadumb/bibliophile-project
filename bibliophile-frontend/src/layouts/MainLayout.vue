@@ -1,22 +1,48 @@
 <template>
-  <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
-      <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
+  <q-layout view="lHh Lpr lFf" class="my-layout">
+    <q-header elevated class="glass-header">
+        <q-toolbar class="column items-start no-wrap">
+          <!-- Верхняя строка: название -->
+          <div class="row justify-center full-width">
+            <div class="col-12 col-md-12 col-lg-10 col-xl-8">
+              <q-toolbar-title class="text-left">
+                <div class="club-title">
+                  Клуб книголюбов им. Епифана Слюнявина
+                </div>
+              </q-toolbar-title>
+            </div>
+          </div>
+          
+          <!-- Нижняя строка: навигация и пользователь -->
+          <div class="row justify-center full-width">
+            <div class="col-12 col-md-12 col-lg-10 col-xl-8">
+              <div class="row items-center justify-between full-width">
+                <!-- Левая группа: кнопки таблиц -->
+                <div class="q-gutter-x-md">
+                  <q-btn flat label="Книги" to="/books" />
+                  <q-btn flat label="Авторы" to="/authors" />
+                  <q-btn flat label="Издательства" to="/publishers" />
+                </div>
 
-        <q-toolbar-title> Quasar App </q-toolbar-title>
-
-        <div>Quasar v{{ $q.version }}</div>
-      </q-toolbar>
+                <!-- Правая группа: пользователь -->
+                <div class="q-gutter-x-md items-center">
+                  <template v-if="authStore.isAuthenticated">
+                    <span class="text-white">Привет, {{ authStore.user?.first_name || 'Мой белый господин' }}</span>
+                    <q-btn flat label="Моя коллекция" to="/collection" />
+                    <q-btn flat label="Профиль" to="/profile" />
+                    <q-btn flat label="Выйти" @click="logout" />
+                  </template>
+                  
+                  <template v-else>
+                    <q-btn flat label="Войти" to="/login" />
+                    <q-btn flat label="Регистрация" to="/register" />
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+        </q-toolbar>
     </q-header>
-
-    <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
-      <q-list>
-        <q-item-label header> Essential Links </q-item-label>
-
-        <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
-      </q-list>
-    </q-drawer>
 
     <q-page-container>
       <router-view />
@@ -24,58 +50,30 @@
   </q-layout>
 </template>
 
+<style lang="sass">
+.my-layout
+  height: 100vh
+  background-image: url("../assets/mystical.png")
+  background-size: cover
+  background-position: center
+  background-repeat: repeat
+
+.my-layout .q-page
+  background: transparent !important
+
+.club-title
+    font-size: 2rem
+    line-height: 2.5
+
+</style>
+
 <script setup>
-import { ref } from 'vue'
-import EssentialLink from 'components/EssentialLink.vue'
+import { useAuthStore } from 'src/stores/auth'
 
-const linksList = [
-  {
-    title: 'Docs',
-    caption: 'quasar.dev',
-    icon: 'school',
-    link: 'https://quasar.dev',
-  },
-  {
-    title: 'Github',
-    caption: 'github.com/quasarframework',
-    icon: 'code',
-    link: 'https://github.com/quasarframework',
-  },
-  {
-    title: 'Discord Chat Channel',
-    caption: 'chat.quasar.dev',
-    icon: 'chat',
-    link: 'https://chat.quasar.dev',
-  },
-  {
-    title: 'Forum',
-    caption: 'forum.quasar.dev',
-    icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev',
-  },
-  {
-    title: 'Twitter',
-    caption: '@quasarframework',
-    icon: 'rss_feed',
-    link: 'https://twitter.quasar.dev',
-  },
-  {
-    title: 'Facebook',
-    caption: '@QuasarFramework',
-    icon: 'public',
-    link: 'https://facebook.quasar.dev',
-  },
-  {
-    title: 'Quasar Awesome',
-    caption: 'Community Quasar projects',
-    icon: 'favorite',
-    link: 'https://awesome.quasar.dev',
-  },
-]
+const authStore = useAuthStore()
 
-const leftDrawerOpen = ref(false)
-
-function toggleLeftDrawer() {
-  leftDrawerOpen.value = !leftDrawerOpen.value
+function logout() {
+  authStore.clearToken()
+  window.location.href = '/'
 }
 </script>

@@ -5,6 +5,8 @@ from .models import Author, Publisher, Bibliophile, Collection, Volume, Book, Re
 
 # BookSerializer уже есть, оставляем как есть
 class BookSerializer(serializers.ModelSerializer):
+    author = serializers.StringRelatedField()
+
     class Meta:
         model = Book
         fields = '__all__'
@@ -25,9 +27,15 @@ class BibliophileSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class CollectionSerializer(serializers.ModelSerializer):
+    # Для GET - отдаем всю книгу
+    book = BookSerializer(read_only=True)
+    # Для POST/PATCH - принимаем ID
+    book_id = serializers.IntegerField(write_only=True, required=True)
+    bibliophile = BibliophileSerializer(read_only=True)
+    
     class Meta:
         model = Collection
-        fields = '__all__'
+        fields = ['id', 'bibliophile', 'book', 'book_id', 'acquired_date', 'condition', 'notes']
 
 class VolumeSerializer(serializers.ModelSerializer):
     class Meta:
