@@ -11,6 +11,10 @@ from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.db.models import Sum, Count
+from django.db.models.functions import Coalesce
+from django_filters.rest_framework import DjangoFilterBackend
+import django_filters
 
 
 @api_view(['GET'])
@@ -69,35 +73,88 @@ def register(request):
     except Exception as e:
         return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
+class CollectionFilter(django_filters.FilterSet):
+    acquired_date__gte = django_filters.DateFilter(field_name='acquired_date', lookup_expr='gte')
+    acquired_date__lte = django_filters.DateFilter(field_name='acquired_date', lookup_expr='lte')
+    acquired_date__year = django_filters.NumberFilter(field_name='acquired_date', lookup_expr='year')
+    acquired_date__month = django_filters.NumberFilter(field_name='acquired_date', lookup_expr='month')
+    
+    class Meta:
+        model = Collection
+        fields = ['acquired_date', 'condition', 'book', 'bibliophile']
+
+
 class BookViewSet(AuthPermissionMixin, viewsets.ModelViewSet):
     queryset = Book.objects.all()       
     serializer_class = BookSerializer
     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
-    ordering_fields = ['publish_year', 'title', 'id', 'author__last_name']
-    search_fields = ['title', 'author__last_name', 'publish_year']
+    ordering_fields = ['publish_year', 'title', 'id', 'author__last_name', 'publisher__name']
+    search_fields = ['title', 'author__last_name', 'publish_year', 'publisher__name']
     
     def get_queryset(self):
+        print("GET PARAMS:", self.request.query_params)
         queryset = super().get_queryset()
+        
         author_id = self.request.query_params.get('author')
         if author_id:
             queryset = queryset.filter(author_id=author_id)
+        
+        # Пока без Coalesce
+        queryset = queryset.annotate(
+            total_pages=Sum('volumes__pages')
+        )
+        
         return queryset
+    
+    def get_permissions(self):
+        if self.action == 'list' or self.action == 'retrieve':
+            return [permissions.AllowAny()]
+        return super().get_permissions()
 
 class AuthorViewSet(AuthPermissionMixin, viewsets.ModelViewSet):
     queryset = Author.objects.all()
     serializer_class = AuthorSerializer
-
+    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
+    ordering_fields = ['last_name', 'birth_year']
+    search_fields = ['last_name', 'first_name', 'patronymic', 'birth_year']
+    
+    def get_queryset(self):
+        return super().get_queryset().annotate(
+            books_count=Count('book')
+        )
+    
+    def get_permissions(self):
+        if self.action == 'list' or self.action == 'retrieve':
+            return [permissions.AllowAny()]
+        return super().get_permissions()
+    
 class PublisherViewSet(AuthPermissionMixin, viewsets.ModelViewSet):
     queryset = Publisher.objects.all()
     serializer_class = PublisherSerializer
+    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
+    ordering_fields = ['name', 'city__name', 'city__region__name', 'founded_year']
+    search_fields = ['name', 'city__name', 'description']
+
+    def get_permissions(self):
+        if self.action == 'list' or self.action == 'retrieve':
+            return [permissions.AllowAny()]
+        return super().get_permissions()
 
 class BibliophileViewSet(AuthPermissionMixin, viewsets.ModelViewSet):
     queryset = Bibliophile.objects.all()
     serializer_class = BibliophileSerializer
 
+    def get_permissions(self):
+        if self.action == 'list':
+            return [permissions.AllowAny()]  # Список доступен всем
+        return super().get_permissions()
+    
 class CollectionViewSet(AuthPermissionMixin, viewsets.ModelViewSet):
     queryset = Collection.objects.all()
     serializer_class = CollectionSerializer
+    filter_backends = [filters.OrderingFilter, DjangoFilterBackend]
+    ordering_fields = ['acquired_date', 'condition', 'book__title', 'book__author__last_name']
+    filterset_class = CollectionFilter
     
     def get_queryset(self):
         # Только для авторизованных пользователей

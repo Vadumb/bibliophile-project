@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'collection.apps.CollectionConfig',
+    'django_filters',
 ]
 
 MIDDLEWARE = [

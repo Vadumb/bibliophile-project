@@ -8,7 +8,9 @@ const routes = [
       { path: 'login', component: () => import('pages/LoginPage.vue')},
       { path: 'register', component: () => import('pages/RegisterPage.vue') },
       { path: 'profile', component: () => import('pages/ProfilePage.vue') },
-      { path: 'collection', component: () => import('pages/MyCollectionPage.vue') }
+      { path: 'collection', component: () => import('pages/MyCollectionPage.vue') },
+      { path: 'authors', component: () => import('pages/AuthorsPage.vue') },
+      { path: 'publishers', component: () => import('pages/PublishersPage.vue') }
     ],
   },
 

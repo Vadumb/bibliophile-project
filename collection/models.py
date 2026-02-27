@@ -124,6 +124,12 @@ class Bibliophile(models.Model):
         verbose_name='Телефон'
     )
 
+    avatar = models.CharField(
+        max_length=50,
+        default='boy-avatar',
+        verbose_name='Аватар'
+    )
+    
     class Meta:
         verbose_name = 'Книголюб'
         verbose_name_plural = 'Книголюбы'
@@ -224,15 +230,15 @@ class Collection(models.Model):
         verbose_name='Книга'
     )
     acquired_date = models.DateField(verbose_name='Дата приобретения')
-    condition = models.CharField(
+    condition = models.IntegerField(
         max_length=50,
         choices=[
-            ('new', 'Новая'),
-            ('good', 'Хорошее'),
-            ('satisfactory', 'Удовлетворительное'),
-            ('poor', 'Плохое'),
+            (1, 'Новая'),
+            (2, 'Хорошее'),
+            (3, 'Удовлетворительное'),
+            (4, 'Плохое'),
         ],
-        default='good',
+        default=2,
         verbose_name='Состояние'
     )
     notes = models.TextField(blank=True, verbose_name='Заметки')
@@ -240,7 +246,6 @@ class Collection(models.Model):
     class Meta:
         verbose_name = 'Книга в коллекции'
         verbose_name_plural = 'Коллекция'
-        unique_together = [['bibliophile', 'book']]  # одна книга у одного книголюба
     
     def __str__(self):
         return f"{self.bibliophile} - {self.book}"

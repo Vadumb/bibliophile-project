@@ -1,47 +1,44 @@
 <template>
   <q-layout view="lHh Lpr lFf" class="my-layout">
     <q-header elevated class="glass-header">
-        <q-toolbar class="column items-start no-wrap">
-          <!-- Верхняя строка: название -->
-          <div class="row justify-center full-width">
-            <div class="col-12 col-md-12 col-lg-10 col-xl-8">
-              <q-toolbar-title class="text-left">
-                <div class="club-title">
-                  Клуб книголюбов им. Епифана Слюнявина
-                </div>
-              </q-toolbar-title>
-            </div>
-          </div>
-          
-          <!-- Нижняя строка: навигация и пользователь -->
-          <div class="row justify-center full-width">
-            <div class="col-12 col-md-12 col-lg-10 col-xl-8">
-              <div class="row items-center justify-between full-width">
-                <!-- Левая группа: кнопки таблиц -->
-                <div class="q-gutter-x-md">
-                  <q-btn flat label="Книги" to="/books" />
-                  <q-btn flat label="Авторы" to="/authors" />
-                  <q-btn flat label="Издательства" to="/publishers" />
-                </div>
+      <q-toolbar>
+        <div class="row justify-center full-width">
+          <div class="col-12 col-md-12 col-lg-11 col-xl-9">
+            <div class="row items-center justify-between full-width">
+              <!-- Логотип и название (компактно) -->
+              <div class="row items-center">
+                <q-btn flat round icon="menu_book" to="/" size="md" color="teal" class="q-mr-sm" />
+                <span class="text-h5 text-white cursor-pointer" @click="$router.push('/')">
+                  Клуб книголюбов "Абзац"
+                </span>
+              </div>
 
-                <!-- Правая группа: пользователь -->
-                <div class="q-gutter-x-md items-center">
-                  <template v-if="authStore.isAuthenticated">
-                    <span class="text-white">Привет, {{ authStore.user?.first_name || 'Мой белый господин' }}</span>
-                    <q-btn flat label="Моя коллекция" to="/collection" />
-                    <q-btn flat label="Профиль" to="/profile" />
-                    <q-btn flat label="Выйти" @click="logout" />
-                  </template>
-                  
-                  <template v-else>
-                    <q-btn flat label="Войти" to="/login" />
-                    <q-btn flat label="Регистрация" to="/register" />
-                  </template>
-                </div>
+              <!-- Навигация по центру -->
+              <div class="q-gutter-x-md">
+                <q-btn flat label="Главная" to="/" />
+                <q-btn flat label="Книги" to="/books" />
+                <q-btn flat label="Авторы" to="/authors" />
+                <q-btn flat label="Издательства" to="/publishers" />
+              </div>
+
+              <!-- Правая группа: пользователь -->
+              <div class="q-gutter-x-md items-center">
+                <template v-if="authStore.isAuthenticated">
+                  <span class="text-white">Привет, {{ authStore.user?.first_name || 'Мой белый господин' }}</span>
+                  <q-btn flat label="Моя коллекция" to="/collection" />
+                  <q-btn flat label="Профиль" to="/profile" />
+                  <q-btn flat label="Выйти" @click="logout" />
+                </template>
+                
+                <template v-else>
+                  <q-btn flat label="Войти" to="/login" />
+                  <q-btn flat label="Регистрация" to="/register" />
+                </template>
               </div>
             </div>
           </div>
-        </q-toolbar>
+        </div>
+      </q-toolbar>
     </q-header>
 
     <q-page-container>

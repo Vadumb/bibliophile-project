@@ -86,8 +86,8 @@ async function login() {
       }
     }
     
-    const { access } = await response.json()
-    authStore.setToken(access)
+    const data = await response.json()
+    authStore.setToken(data.access, data.refresh)
     router.push('/profile')
     
   } catch (err) {

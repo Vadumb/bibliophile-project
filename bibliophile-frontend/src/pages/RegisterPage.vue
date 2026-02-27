@@ -294,7 +294,7 @@ async function register() {
     const data = JSON.parse(text)
 
     // Сохраняем токент для входа в систему
-    authStore.setToken(data.access)
+    authStore.setToken(data.access, data.refresh)
     
     success.value = 'Регистрация успешна! Перенаправляем...'
     setTimeout(() => {

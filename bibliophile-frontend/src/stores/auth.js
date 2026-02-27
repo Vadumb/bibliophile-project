@@ -2,12 +2,12 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref(localStorage.getItem('token') || null)
+  const token = ref(localStorage.getItem('accessToken') || null)
+  const refreshToken = ref(localStorage.getItem('refreshToken') || null)  // добавил
   const user = ref(null)
   
   const isAuthenticated = computed(() => !!token.value)
   
-  // ЗАГРУЗКА ПРОФИЛЯ С БЭКЕНДА
   async function fetchUserProfile() {
     if (!token.value) return null
     
@@ -29,26 +29,29 @@ export const useAuthStore = defineStore('auth', () => {
     return null
   }
   
-  function setToken(newToken) {
-    token.value = newToken
-    localStorage.setItem('token', newToken)
-    // Не ждём, загружаем асинхронно
+  function setToken(access, refresh) {  // обновил
+    token.value = access
+    refreshToken.value = refresh
+    localStorage.setItem('accessToken', access)
+    localStorage.setItem('refreshToken', refresh)
     fetchUserProfile()
   }
   
   function clearToken() {
     token.value = null
+    refreshToken.value = null
     user.value = null
-    localStorage.removeItem('token')
+    localStorage.removeItem('accessToken')
+    localStorage.removeItem('refreshToken')
   }
 
-  // При инициализации, если токен есть - загружаем профиль
   if (token.value) {
     fetchUserProfile()
   }
   
   return { 
-    token, 
+    token,
+    refreshToken,
     user, 
     isAuthenticated, 
     setToken, 
